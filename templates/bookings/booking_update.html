@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow border-0">
+                    <div class="card-header bg-white py-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h4 class="mb-0">Update Booking</h4>
+                            <a href="{% url 'bookings:booking_detail' booking.booking_number %}" 
+                               class="btn btn-outline-secondary btn-sm">
+                                <i class="bi bi-arrow-left me-1"></i>Back to Booking
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <!-- Booking Info -->
+                        <div class="alert alert-light border mb-4">
+                            <p class="mb-1"><strong>Booking #:</strong> {{ booking.booking_number }}</p>
+                            <p class="mb-0"><strong>Tour:</strong> {{ booking.tour.title }}</p>
+                        </div>
+                        
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+                            
+                            <div class="row">
+                                <!-- Booking Date -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="id_booking_date" class="form-label">Tour Date *</label>
+                                    {{ form.booking_date }}
+                                    {% if form.booking_date.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.booking_date.errors.0 }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                
+                                <!-- Number of Persons -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="id_number_of_persons" class="form-label">Number of Persons *</label>
+                                    {{ form.number_of_persons }}
+                                    {% if form.number_of_persons.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.number_of_persons.errors.0 }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <hr class="my-4">
+                            
+                            <h6 class="mb-3">Contact Information</h6>
+                            
+                            <!-- Contact Name -->
+                            <div class="mb-3">
+                                <label for="id_contact_name" class="form-label">Contact Name *</label>
+                                {{ form.contact_name }}
+                                {% if form.contact_name.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.contact_name.errors.0 }}
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="row">
+                                <!-- Contact Email -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="id_contact_email" class="form-label">Contact Email *</label>
+                                    {{ form.contact_email }}
+                                    {% if form.contact_email.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.contact_email.errors.0 }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                
+                                <!-- Contact Phone -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="id_contact_phone" class="form-label">Contact Phone *</label>
+                                    {{ form.contact_phone }}
+                                    {% if form.contact_phone.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.contact_phone.errors.0 }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <!-- Special Requests -->
+                            <div class="mb-4">
+                                <label for="id_special_requests" class="form-label">Special Requests</label>
+                                {{ form.special_requests }}
+                            </div>
+                            
+                            <!-- Submit -->
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-lg me-2"></i>Save Changes
+                                </button>
+                                <a href="{% url 'bookings:booking_detail' booking.booking_number %}" 
+                                   class="btn btn-outline-secondary">
+                                    Cancel
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

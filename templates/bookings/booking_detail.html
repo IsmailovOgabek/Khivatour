@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block meta_description %}{{ meta_description }}{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'tours:home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'bookings:booking_list' %}">My Bookings</a></li>
+                <li class="breadcrumb-item active">{{ booking.booking_number }}</li>
+            </ol>
+        </nav>
+        
+        <div class="row g-4">
+            <!-- Main Content -->
+            <div class="col-lg-8">
+                <!-- Booking Header -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <p class="text-muted mb-1">Booking #{{ booking.booking_number }}</p>
+                                <h3 class="mb-2">{{ booking.tour.title }}</h3>
+                                <p class="mb-0">
+                                    <i class="bi bi-geo-alt me-1"></i>{{ booking.tour.location }}
+                                </p>
+                            </div>
+                            <span class="badge bg-{% if booking.status == 'confirmed' %}success{% elif booking.status == 'pending' %}warning{% elif booking.status == 'cancelled' %}danger{% else %}info{% endif %} fs-6">
+                                {{ booking.get_status_display }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Booking Details -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="mb-0">Booking Details</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted small">Tour Date</label>
+                                <p class="mb-0 fw-medium">
+                                    <i class="bi bi-calendar me-2 text-primary"></i>{{ booking.booking_date }}
+                                </p>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted small">Duration</label>
+                                <p class="mb-0 fw-medium">
+                                    <i class="bi bi-clock me-2 text-primary"></i>{{ booking.tour.duration_display }}
+                                </p>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted small">Number of Persons</label>
+                                <p class="mb-0 fw-medium">
+                                    <i class="bi bi-people me-2 text-primary"></i>{{ booking.number_of_persons }}
+                                </p>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted small">Booking Date</label>
+                                <p class="mb-0 fw-medium">
+                                    <i class="bi bi-calendar-check me-2 text-primary"></i>{{ booking.created_at|date:"F d, Y" }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Contact Information -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="mb-0">Contact Information</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted small">Contact Name</label>
+                                <p class="mb-0 fw-medium">{{ booking.contact_name }}</p>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted small">Contact Email</label>
+                                <p class="mb-0 fw-medium">{{ booking.contact_email }}</p>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted small">Contact Phone</label>
+                                <p class="mb-0 fw-medium">{{ booking.contact_phone }}</p>
+                            </div>
+                        </div>
+                        {% if booking.special_requests %}
+                        <hr>
+                        <div>
+                            <label class="text-muted small">Special Requests</label>
+                            <p class="mb-0">{{ booking.special_requests }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Meeting Point -->
+                {% if booking.tour.meeting_point %}
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="mb-0">Meeting Point</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <p class="mb-0">
+                            <i class="bi bi-geo-alt-fill text-primary me-2"></i>{{ booking.tour.meeting_point }}
+                        </p>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Cancellation Info -->
+                {% if booking.status == 'cancelled' %}
+                <div class="card border-0 shadow-sm mb-4 border-danger">
+                    <div class="card-header bg-danger text-white py-3">
+                        <h5 class="mb-0"><i class="bi bi-x-circle me-2"></i>Cancellation Information</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <p class="mb-1"><strong>Cancellation Reason:</strong></p>
+                        <p class="mb-2">{{ booking.cancellation_reason|default:"No reason provided" }}</p>
+                        <p class="mb-0 text-muted">
+                            <small>Cancelled on {{ booking.cancelled_at|date:"F d, Y" }}</small>
+                        </p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Price Summary -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="mb-0">Price Summary</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Price per person</span>
+                            <span>${{ booking.price_per_person }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Number of persons</span>
+                            <span>x {{ booking.number_of_persons }}</span>
+                        </div>
+                        {% if booking.discount_applied > 0 %}
+                        <div class="d-flex justify-content-between mb-2 text-success">
+                            <span>Discount</span>
+                            <span>-${{ booking.discount_applied }}</span>
+                        </div>
+                        {% endif %}
+                        <hr>
+                        <div class="d-flex justify-content-between">
+                            <span class="fw-bold">Total</span>
+                            <span class="fw-bold fs-5 text-primary">${{ booking.total_price }}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Actions -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body p-4">
+                        <h6 class="mb-3">Actions</h6>
+                        
+                        {% if can_modify %}
+                        <a href="{% url 'bookings:booking_update' booking.booking_number %}" 
+                           class="btn btn-outline-primary w-100 mb-2">
+                            <i class="bi bi-pencil me-2"></i>Modify Booking
+                        </a>
+                        {% endif %}
+                        
+                        {% if can_cancel %}
+                        <a href="{% url 'bookings:booking_cancel' booking.booking_number %}" 
+                           class="btn btn-outline-danger w-100 mb-2">
+                            <i class="bi bi-x-circle me-2"></i>Cancel Booking
+                        </a>
+                        {% endif %}
+                        
+                        <a href="{% url 'bookings:booking_invoice' booking.booking_number %}" 
+                           class="btn btn-outline-secondary w-100">
+                            <i class="bi bi-file-earmark-text me-2"></i>View Invoice
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Need Help -->
+                <div class="card border-0 shadow-sm bg-light">
+                    <div class="card-body p-4">
+                        <h6 class="mb-2"><i class="bi bi-headset me-2"></i>Need Help?</h6>
+                        <p class="text-muted small mb-3">Contact our support team for assistance with your booking.</p>
+                        <a href="#" class="btn btn-sm btn-primary w-100">Contact Support</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block meta_description %}{{ meta_description }}{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="mb-1">My Bookings</h2>
+                <p class="text-muted mb-0">Manage your tour bookings</p>
+            </div>
+            <a href="{% url 'tours:tour_list' %}" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-2"></i>Book New Tour
+            </a>
+        </div>
+        
+        <!-- Stats -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm bg-primary text-white">
+                    <div class="card-body text-center">
+                        <h3 class="mb-1">{{ total_bookings }}</h3>
+                        <p class="mb-0">Total Bookings</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm bg-success text-white">
+                    <div class="card-body text-center">
+                        <h3 class="mb-1">{{ upcoming_bookings }}</h3>
+                        <p class="mb-0">Upcoming</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm bg-info text-white">
+                    <div class="card-body text-center">
+                        <h3 class="mb-1">{{ completed_bookings }}</h3>
+                        <p class="mb-0">Completed</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Filter -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+                <form method="get" class="row g-2 align-items-center">
+                    <div class="col-auto">
+                        <label class="col-form-label">Filter:</label>
+                    </div>
+                    <div class="col-auto">
+                        {{ filter_form.status }}
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Bookings List -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-0">
+                {% if bookings %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Booking #</th>
+                                <th>Tour</th>
+                                <th>Date</th>
+                                <th>Persons</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking in bookings %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'bookings:booking_detail' booking.booking_number %}" 
+                                       class="text-decoration-none fw-medium">
+                                        {{ booking.booking_number }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="{{ booking.tour.get_absolute_url }}" class="text-decoration-none">
+                                        {{ booking.tour.title|truncatechars:30 }}
+                                    </a>
+                                </td>
+                                <td>{{ booking.booking_date }}</td>
+                                <td>{{ booking.number_of_persons }}</td>
+                                <td>${{ booking.total_price }}</td>
+                                <td>
+                                    <span class="badge bg-{% if booking.status == 'confirmed' %}success{% elif booking.status == 'pending' %}warning{% elif booking.status == 'cancelled' %}danger{% else %}info{% endif %}">
+                                        {{ booking.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{% url 'bookings:booking_detail' booking.booking_number %}" 
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    {% if booking.can_be_modified %}
+                                    <a href="{% url 'bookings:booking_update' booking.booking_number %}" 
+                                       class="btn btn-sm btn-outline-secondary">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Pagination -->
+                {% if is_paginated %}
+                <nav aria-label="Page navigation" class="p-3">
+                    <ul class="pagination justify-content-center mb-0">
+                        {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}">
+                                <i class="bi bi-chevron-left"></i>
+                            </a>
+                        </li>
+                        {% endif %}
+                        
+                        {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ num }}</span>
+                        </li>
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                        </li>
+                        {% endif %}
+                        {% endfor %}
+                        
+                        {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}">
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+                
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-calendar-x fs-1 text-muted mb-3"></i>
+                    <h4>No bookings found</h4>
+                    <p class="text-muted">Start exploring and book your first tour!</p>
+                    <a href="{% url 'tours:tour_list' %}" class="btn btn-primary">
+                        <i class="bi bi-search me-2"></i>Browse Tours
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

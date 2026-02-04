@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <!-- Invoice Card -->
+                <div class="card shadow border-0" id="invoice">
+                    <div class="card-header bg-primary text-white py-4">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h3 class="mb-0">INVOICE</h3>
+                                <p class="mb-0 opacity-75">{{ booking.booking_number }}</p>
+                            </div>
+                            <div class="text-end">
+                                <img src="{% static 'images/logo-white.png' %}" alt="Logo" height="40" 
+                                     onerror="this.style.display='none'">
+                                <h5 class="mb-0">GetYourGuide Clone</h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <!-- Invoice Details -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <h6 class="text-muted mb-2">Billed To:</h6>
+                                <p class="mb-1"><strong>{{ booking.contact_name }}</strong></p>
+                                <p class="mb-1">{{ booking.contact_email }}</p>
+                                <p class="mb-0">{{ booking.contact_phone }}</p>
+                            </div>
+                            <div class="col-md-6 text-md-end">
+                                <h6 class="text-muted mb-2">Invoice Details:</h6>
+                                <p class="mb-1"><strong>Invoice Date:</strong> {{ booking.created_at|date:"F d, Y" }}</p>
+                                <p class="mb-1"><strong>Tour Date:</strong> {{ booking.booking_date }}</p>
+                                <p class="mb-0">
+                                    <strong>Status:</strong> 
+                                    <span class="badge bg-{% if booking.status == 'confirmed' %}success{% elif booking.status == 'pending' %}warning{% elif booking.status == 'cancelled' %}danger{% else %}info{% endif %}">
+                                        {{ booking.get_status_display }}
+                                    </span>
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <!-- Tour Details -->
+                        <div class="table-responsive mb-4">
+                            <table class="table table-bordered">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Description</th>
+                                        <th class="text-center">Quantity</th>
+                                        <th class="text-end">Unit Price</th>
+                                        <th class="text-end">Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <strong>{{ booking.tour.title }}</strong><br>
+                                            <small class="text-muted">{{ booking.tour.location }}</small><br>
+                                            <small class="text-muted">{{ booking.tour.duration_display }}</small>
+                                        </td>
+                                        <td class="text-center">{{ booking.number_of_persons }}</td>
+                                        <td class="text-end">${{ booking.price_per_person }}</td>
+                                        <td class="text-end">${{ booking.price_per_person|floatformat:2 }}</td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    {% if booking.discount_applied > 0 %}
+                                    <tr>
+                                        <td colspan="3" class="text-end"><strong>Subtotal:</strong></td>
+                                        <td class="text-end">${{ booking.price_per_person|add:booking.price_per_person|floatformat:2 }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="3" class="text-end text-success"><strong>Discount:</strong></td>
+                                        <td class="text-end text-success">-${{ booking.discount_applied }}</td>
+                                    </tr>
+                                    {% endif %}
+                                    <tr>
+                                        <td colspan="3" class="text-end"><strong>Total:</strong></td>
+                                        <td class="text-end"><strong>${{ booking.total_price }}</strong></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                        
+                        <!-- Notes -->
+                        <div class="alert alert-light border">
+                            <h6 class="mb-2">Notes:</h6>
+                            <p class="mb-1">Thank you for booking with GetYourGuide Clone!</p>
+                            <p class="mb-0 text-muted">For any questions, please contact our support team.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Actions -->
+                <div class="d-flex justify-content-center gap-3 mt-4 no-print">
+                    <button onclick="window.print()" class="btn btn-primary">
+                        <i class="bi bi-printer me-2"></i>Print Invoice
+                    </button>
+                    <a href="{% url 'bookings:booking_detail' booking.booking_number %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-2"></i>Back to Booking
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% block extra_css %}
+<style>
+@media print {
+    .navbar,
+    footer,
+    .no-print,
+    .btn {
+        display: none !important;
+    }
+    
+    .card {
+        border: none !important;
+        box-shadow: none !important;
+    }
+    
+    body {
+        background: white !important;
+    }
+}
+</style>
+{% endblock %}
+{% endblock %}
